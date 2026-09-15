@@ -10,7 +10,7 @@ import discord
 from discord.channel import TextChannel
 from discord.ext import commands
 
-from gwenbotv3.config import DEFAULT_CHANNEL, OWNER_ID
+from gwenbotv3.config import DiscordConfig
 from gwenbotv3.database.models import SymbolCounter
 from gwenbotv3.services import GwensubService, ServerService, SymbolService
 
@@ -134,7 +134,7 @@ class ListenerCog(commands.Cog):
         """Make the bot send any message. Only usable by bot owner.
         sendshit (message)$(channel id)[optional]
         Trigger on-message, not a command."""
-        if msg.author.id != OWNER_ID:
+        if msg.author.id != DiscordConfig.OWNER_ID:
             return
 
         if "sendshit" not in msg.content.lower():
@@ -143,7 +143,7 @@ class ListenerCog(commands.Cog):
         res: str = msg.content
         res = res.replace("sendshit", "")
         channel = self.bot.get_channel(
-            DEFAULT_CHANNEL
+            DiscordConfig.DEFAULT_CHANNEL
         )  # Default channel to send to. Change in env.
 
         if "$" in msg.content:

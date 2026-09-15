@@ -2,6 +2,7 @@
 
 import importlib.util
 import os
+from typing import ClassVar
 
 env_file = os.getenv("ENV_FILE", ".env")
 
@@ -11,12 +12,18 @@ if importlib.util.find_spec("dotenv") is not None:
     load_dotenv(env_file)
 
 
-OWNER_ID: int = int(os.getenv("OWNER_ID", "0"))  # Change to your own discord user ID
-DEFAULT_CHANNEL: int = int(os.getenv("DEFAULT_CHANNEL", "0"))
-# Default channel that the sendshit 'command' sends to.
-MESSAGE_CHANNEL: int = int(os.getenv("MESSAGE_CHANNEL", "0"))
-# Default channel to count messages
-PREFIX: str = "+"  # Bot prefix.
+class DiscordConfig:
+    OWNER_ID: int = int(os.getenv("OWNER_ID", "0"))
+    DEFAULT_CHANNEL: int = int(os.getenv("DEFAULT_CHANNEL", "0"))
+
+    # Default channel that the sendshit 'command' sends to
+    MESSAGE_CHANNEL: int = int(os.getenv("MESSAGE_CHANNEL", "0"))
+
+    PREFIX: str = "+"  # Default bot prefix
+
+    UPLOAD_SERVERS: ClassVar[list[int]] = [
+        int(server) for server in os.getenv("UPLOAD_SERVERS", "").split(",")
+    ]
 
 
 # pylint: disable=too-few-public-methods

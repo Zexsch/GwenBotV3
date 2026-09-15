@@ -11,10 +11,7 @@ from discord import app_commands
 from discord.ext import commands
 
 from gwenbotv3.bot.winrate import WinrateFetcher
-from gwenbotv3.config import (
-    OWNER_ID,
-    PREFIX,
-)
+from gwenbotv3.config import DiscordConfig
 from gwenbotv3.exceptions import (
     NoViewError,
     ServerIdNotGivenError,
@@ -36,10 +33,10 @@ class App(commands.Bot):
         intents = discord.Intents.default()
         intents.message_content = True
         super().__init__(
-            command_prefix=PREFIX,
+            command_prefix=DiscordConfig.PREFIX,
             intents=intents,
             help_command=None,
-            owner_id=OWNER_ID,
+            owner_id=DiscordConfig.OWNER_ID,
             case_insensitive=True,
         )
 
@@ -113,16 +110,16 @@ class App(commands.Bot):
     async def get_prefix(self, msg: discord.Message) -> list[str]:
         # This overwrites Bot.get_prefix
         if msg.guild is None:
-            return commands.when_mentioned_or(PREFIX)(self, msg)
+            return commands.when_mentioned_or(DiscordConfig.PREFIX)(self, msg)
 
         if msg.guild.id not in self.prefix_cache:
             self.prefix_cache[msg.guild.id] = await self.server_service.select_prefix(
                 msg.guild.id
             )
 
-        return commands.when_mentioned_or(self.prefix_cache.get(msg.guild.id, PREFIX))(
-            self, msg
-        )
+        return commands.when_mentioned_or(
+            self.prefix_cache.get(msg.guild.id, DiscordConfig.PREFIX)
+        )(self, msg)
 
     async def get_private_users(self) -> None:
         """Gets all private users from the DB.
