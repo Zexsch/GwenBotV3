@@ -8,7 +8,7 @@ from discord.ext import commands
 from pydantic import ValidationError
 
 from gwenbotv3.bot.winrate import Champion, WinrateFetcher
-from gwenbotv3.bot.winrate.build_models import AllItems
+from gwenbotv3.bot.winrate.models import AllItems
 from gwenbotv3.config.winrate_values import ELO_LIST
 from gwenbotv3.exceptions import (
     ChampionNotFoundError,

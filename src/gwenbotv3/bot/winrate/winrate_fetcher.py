@@ -7,8 +7,7 @@ from typing import cast
 from aiohttp import ClientSession
 from bs4 import BeautifulSoup, Tag
 
-from gwenbotv3.bot.winrate.build_models import AllItems, Item, ItemList
-from gwenbotv3.bot.winrate.models import Champion, Result
+from gwenbotv3.bot.winrate.models import AllItems, Champion, Item, ItemList, Result
 from gwenbotv3.config.winrate_values import (
     CHAMPION_LOOKUP,
     ELO_LIST,
