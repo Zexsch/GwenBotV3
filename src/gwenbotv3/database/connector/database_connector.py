@@ -2,6 +2,7 @@
 
 import logging
 from collections.abc import Awaitable, Callable
+from contextvars import ContextVar, Token
 from functools import wraps
 from types import TracebackType
 from typing import Concatenate, cast
@@ -9,6 +10,11 @@ from typing import Concatenate, cast
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from gwenbotv3.database.engine import async_session as _session_factory
+
+_current_session: ContextVar[AsyncSession | None] = ContextVar(
+    "_current_session", default=None
+)
+logger = logging.getLogger(__name__)
 
 
 class _DatabaseConnector:
@@ -18,11 +24,12 @@ class _DatabaseConnector:
     """
 
     def __init__(self) -> None:
-        self.logger = logging.getLogger(__name__)
+        self._token: Token[AsyncSession | None] | None = None
 
     async def __aenter__(self) -> AsyncSession:
         # pylint: disable=attribute-defined-outside-init
         self.session = _session_factory()
+        self._token = _current_session.set(self.session)
         return self.session
 
     async def __aexit__(
@@ -35,7 +42,7 @@ class _DatabaseConnector:
             if exc_type is None:
                 await self.session.commit()
             else:
-                self.logger.error(
+                logger.error(
                     "Error in Database connection, rolling back. "
                     "<type=%s> <value=%s> <traceback=%s>",
                     exc_type,
@@ -45,6 +52,8 @@ class _DatabaseConnector:
                 await self.session.rollback()
         finally:
             await self.session.close()
+            if self._token is not None:
+                _current_session.reset(self._token)
 
 
 def connect[Self, **P, R](
@@ -71,6 +80,10 @@ def connect[Self, **P, R](
 
     @wraps(func)
     async def wrapper(self: Self, *args: P.args, **kwargs: P.kwargs) -> R:
+        session = _current_session.get()
+        if session is not None:
+            return await func(self, session, *args, **kwargs)
+
         async with _DatabaseConnector() as session:
             return await func(self, session, *args, **kwargs)
 
