@@ -112,13 +112,6 @@ class DeepseekCog(commands.Cog):
         # Could avoid this via exceptions but too much effort
         assert ctx.guild is not None
 
-        if (
-            ctx.author.id == OWNER_ID
-            and ctx.message.content.lower() == "hi gwen, will you marry me?"
-        ):
-            await ctx.send("Of course my beloved <3")
-            return
-
         pre_check = await self._pre_check(ctx=ctx, message=original_message)
 
         if pre_check:
@@ -255,6 +248,13 @@ class DeepseekCog(commands.Cog):
         # pylint: disable=line-too-long
         # Check https://discordpy.readthedocs.io/en/latest/ext/commands/commands.html?highlight=Keyword-Only%20Arguments
         # To see how *, message works
+        if (
+            ctx.author.id == OWNER_ID
+            and ctx.message.content.lower() == "hi gwen, will you marry me?"
+        ):
+            await ctx.send("Of course my beloved <3")
+            return
+
         await self.gwenseekfunc(ctx, "reasoner", message, reasoning=True)
 
     @commands.command(aliases=["deepseekbasic", "seekbasic", "gwenseekb"])
