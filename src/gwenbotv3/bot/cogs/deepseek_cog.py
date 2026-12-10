@@ -13,6 +13,7 @@ from openai.types.chat import (
     ChatCompletionUserMessageParam,
 )
 
+from gwenbotv3.config.config import OWNER_ID
 from gwenbotv3.config.deepseek import BANNED_PHRASES, MODEL, SYSTEM_PROMPT
 from gwenbotv3.services import GwenseekService, GwensubService, UserService
 
@@ -110,6 +111,13 @@ class DeepseekCog(commands.Cog):
         # pylint: disable=too-many-return-statements
         # Could avoid this via exceptions but too much effort
         assert ctx.guild is not None
+
+        if (
+            ctx.author.id == OWNER_ID
+            and ctx.message.content.lower() == "hi gwen, will you marry me?"
+        ):
+            await ctx.send("Of course my beloved <3")
+            return
 
         pre_check = await self._pre_check(ctx=ctx, message=original_message)
 
