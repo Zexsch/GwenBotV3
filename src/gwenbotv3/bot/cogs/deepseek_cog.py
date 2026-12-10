@@ -13,7 +13,6 @@ from openai.types.chat import (
     ChatCompletionUserMessageParam,
 )
 
-from gwenbotv3.config.config import OWNER_ID
 from gwenbotv3.config.deepseek import BANNED_PHRASES, MODEL, SYSTEM_PROMPT
 from gwenbotv3.services import GwenseekService, GwensubService, UserService
 
