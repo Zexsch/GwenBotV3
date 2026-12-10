@@ -250,7 +250,7 @@ class DeepseekCog(commands.Cog):
         # To see how *, message works
         if (
             ctx.author.id == OWNER_ID
-            and ctx.message.content.lower() == "hi gwen, will you marry me?"
+            and ctx.message.content.lower() == "+gwenseek hi gwen, will you marry me?"
         ):
             await ctx.send("Of course my beloved <3")
             return
